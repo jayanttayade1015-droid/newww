@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Forever Valentine 💕</title>
+
+<!-- Cute fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+  --pink:#ff3b7a;
+}
+
+/* ---------------- BODY BACKGROUND ---------------- */
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  overflow:hidden;
+
+  background:
+    radial-gradient(circle at 20% 20%, #fff0f6 0%, transparent 40%),
+    radial-gradient(circle at 80% 30%, #ffd6e7 0%, transparent 40%),
+    radial-gradient(circle at 50% 80%, #ffeef6 0%, transparent 45%),
+    linear-gradient(135deg,#ffeef6,#ffd6e7);
+}
+
+/* confetti canvas */
+#confettiCanvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:9999;
+}
+
+/* ---------------- PAGE LAYOUT ---------------- */
+.page{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+}
+
+/* ---------------- CARD ---------------- */
+.card{
+  width:min(720px,92vw);
+  padding:40px 32px;
+  text-align:center;
+
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(18px);
+  border-radius:30px;
+
+  box-shadow:
+    0 25px 80px rgba(255,105,150,.25),
+    inset 0 0 0 1px rgba(255,255,255,.6);
+
+  animation:pop .6s ease;
+}
+
+/* cute heading */
+.card h1{
+  font-family:'Pacifico',cursive;
+  font-size:42px;
+  color:var(--pink);
+  margin-bottom:26px;
+}
+
+/* ---------------- BUTTONS ---------------- */
+.button-zone{
+  position:relative;
+  width:520px;
+  height:160px;
+  margin:auto;
+}
+
+button{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  padding:16px 30px;
+  font-size:18px;
+  font-weight:600;
+  border:none;
+  border-radius:999px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+/* YES */
+#yesBtn{
+  left:18%;
+  color:white;
+  background:linear-gradient(135deg,#ff6fa5,#ff3b7a);
+  box-shadow:0 10px 30px rgba(255,59,122,.4);
+  animation:bounce 2s infinite;
+}
+
+/* NO */
+#noBtn{
+  left:62%;
+  background:white;
+  color:#444;
+  box-shadow:0 8px 20px rgba(0,0,0,.12);
+}
+
+.hint{
+  margin-top:14px;
+  font-size:14px;
+  opacity:.6;
+}
+
+/* ---------------- LOVE PAGE ---------------- */
+#lovePage{
+  display:none;
+  text-align:center;
+  color:#d81b60;
+  animation:fade .6s ease;
+}
+
+#lovePage h1{
+  font-size:52px;
+  font-family:'Pacifico',cursive;
+}
+
+#lovePage p{
+  font-size:20px;
+  max-width:500px;
+  margin:auto;
+  line-height:1.6;
+}
+
+/* floating hearts */
+.heart{
+  position:absolute;
+  bottom:-20px;
+  font-size:22px;
+  animation:float 6s linear infinite;
+  opacity:.8;
+}
+
+/* small background hearts */
+.bg-heart{
+  position:fixed;
+  font-size:14px;
+  opacity:.25;
+  animation:float 8s linear infinite;
+}
+
+/* ---------------- ANIMATIONS ---------------- */
+@keyframes float{
+  from{transform:translateY(0);opacity:0}
+  30%{opacity:.8}
+  to{transform:translateY(-110vh);opacity:0}
+}
+
+@keyframes pop{
+  from{transform:scale(.9);opacity:0}
+  to{transform:scale(1);opacity:1}
+}
+
+@keyframes fade{
+  from{opacity:0}
+  to{opacity:1}
+}
+
+@keyframes bounce{
+  0%,100%{transform:translateY(-50%)}
+  50%{transform:translateY(-56%)}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ---------------- FIRST PAGE ---------------- -->
+<div class="page" id="mainPage">
+  <div class="card">
+    <h1>Preksha, will you be my Valentine? 💖</h1>
+
+    <div class="button-zone" id="zone">
+      <button id="yesBtn">Yes 😍</button>
+      <button id="noBtn">No 🙈</button>
+    </div>
+
+    <div class="hint">“No” seems a little shy 🤭</div>
+  </div>
+</div>
+
+<!-- ---------------- SECOND PAGE ---------------- -->
+<div class="page" id="lovePage">
+  <div>
+    <h1>You’re stuck with me forever 💍💘</h1>
+    <p>
+      From today… you’re my best friend,  
+      my favorite human, my partner in crime,  
+      and my forever Valentine ❤️  
+      No returns. No refunds. Only love.
+    </p>
+  </div>
+</div>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const zone = document.getElementById("zone");
+const mainPage = document.getElementById("mainPage");
+const lovePage = document.getElementById("lovePage");
+
+/* -------- Confetti -------- */
+const confettiInstance = confetti.create(
+  document.getElementById("confettiCanvas"),
+  {resize:true}
+);
+
+function blast(){
+  confettiInstance({
+    particleCount:300,
+    spread:140,
+    startVelocity:60
+  });
+}
+
+/* -------- Yes grows -------- */
+let scale = 1;
+function growYes(){
+  scale = Math.min(2.2, scale + 0.05);
+  yesBtn.style.transform = `translateY(-50%) scale(${scale})`;
+}
+
+/* -------- No runs away -------- */
+zone.addEventListener("pointermove", e=>{
+  const b=noBtn.getBoundingClientRect();
+  const d=Math.hypot((b.left+b.width/2)-e.clientX,(b.top+b.height/2)-e.clientY);
+
+  if(d<130){
+    noBtn.style.left=Math.random()*300+"px";
+    noBtn.style.top=Math.random()*90+"px";
+    growYes();
+  }
+});
+noBtn.onclick=e=>e.preventDefault();
+
+/* -------- floating background hearts -------- */
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="bg-heart";
+  h.style.left=Math.random()*100+"vw";
+  h.innerHTML="💗";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),8000);
+},400);
+
+/* -------- love page hearts -------- */
+function hearts(){
+  setInterval(()=>{
+    const h=document.createElement("div");
+    h.className="heart";
+    h.style.left=Math.random()*100+"vw";
+    h.innerHTML="💖";
+    lovePage.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+  },300);
+}
+
+/* -------- YES CLICK -------- */
+yesBtn.onclick=()=>{
+  mainPage.style.display="none";
+  lovePage.style.display="grid";
+  blast();
+  hearts();
+};
+</script>
+
+</body>
+</html>
